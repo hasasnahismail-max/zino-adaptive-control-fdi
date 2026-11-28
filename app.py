@@ -6,10 +6,10 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 # ==========================================
-# 1. Unique Emblem & Page Configuration
+# 1. Custom SVG Icons & Page Configuration
 # ==========================================
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#5A1425"/>
+  <rect width="64" height="64" rx="16" fill="#2B303A"/>
   <path d="M16 21 L24 11 L29 22 L36 10 L41 22 L49 13 L45 26 Z" fill="#7A5600"/>
   <path d="M12 40 Q22 26 32 40 T52 35" fill="none" stroke="#E8F8F0" stroke-width="4" stroke-linecap="round"/>
   <polygon points="46,42 53,48 46,54 39,48" fill="#E8F8F0" stroke="#7A5600" stroke-width="2"/>
@@ -22,9 +22,35 @@ FAVICON_URI = (
 
 UNIQUE_EMBLEM_SVG = """<svg width="58" height="58" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
   <polygon points="32,2 59,17 59,47 32,62 5,47 5,17" fill="#E8F8F0" stroke="#7A5600" stroke-width="3"/>
-  <path d="M17 22 L25 11 L30 23 L36 10 L41 23 L48 13 L44 26 Z" fill="#6B1D2F"/>
-  <path d="M13 40 Q22 27 32 40 T51 35" fill="none" stroke="#8E243B" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M17 22 L25 11 L30 23 L36 10 L41 23 L48 13 L44 26 Z" fill="#2B303A"/>
+  <path d="M13 40 Q22 27 32 40 T51 35" fill="none" stroke="#A63A50" stroke-width="3.2" stroke-linecap="round"/>
   <polygon points="45,42 52,48 45,54 38,48" fill="#7A5600"/>
+</svg>"""
+
+# Twin Towers inspired emblem for EN
+TWIN_TOWERS_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="7" width="6" height="21" rx="1" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.4"/>
+  <rect x="20" y="7" width="6" height="21" rx="1" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.4"/>
+  <line x1="9" y1="2" x2="9" y2="7" stroke="#7A5600" stroke-width="1.6"/>
+  <line x1="23" y1="2" x2="23" y2="7" stroke="#7A5600" stroke-width="1.6"/>
+  <line x1="12" y1="17" x2="20" y2="17" stroke="#7A5600" stroke-width="2"/>
+</svg>"""
+
+# Red Square towers inspired emblem for RU
+RED_SQUARE_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <rect x="5" y="13" width="6" height="15" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.3"/>
+  <polygon points="5,13 8,5 11,13" fill="#7A5600"/>
+  <rect x="13" y="11" width="6" height="17" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.3"/>
+  <path d="M13 11 Q16 4 19 11 Z" fill="#A63A50"/>
+  <rect x="21" y="14" width="6" height="14" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.3"/>
+  <polygon points="21,14 24,7 27,14" fill="#7A5600"/>
+</svg>"""
+
+# Kaaba inspired emblem for AR
+KAABA_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <rect x="6" y="7" width="20" height="20" rx="2" fill="#1F232B" stroke="#7A5600" stroke-width="1.6"/>
+  <line x1="6" y1="13" x2="26" y2="13" stroke="#7A5600" stroke-width="2.4"/>
+  <rect x="17" y="18" width="5" height="9" fill="none" stroke="#7A5600" stroke-width="1.4"/>
 </svg>"""
 
 st.set_page_config(
@@ -33,66 +59,296 @@ st.set_page_config(
     layout="wide",
 )
 
-# Color System:
-# Deep Maroon Canvas: #5A1425 / #6B1D2F
-# Very Light Green: #E8F8F0
-# Very Dark Yellow: #7A5600
-# Distinct Signature Maroon: #8E243B
+if "lang" not in st.session_state:
+    st.session_state.lang = "AR"
 
+TRANSLATIONS = {
+    "EN": {
+        "dir": "ltr",
+        "title": "ZINO Neuro-Adaptive Control & FDI Simulator",
+        "subtitle": "Second-Order Plant • Discrete Kalman Filter • Fault Detection & Isolation • CSV Replay",
+        "lang_picker_label": "Interface Language & Landmark",
+        "sidebar_header": "Control & Replay Panel",
+        "mode_label": "Operating Mode",
+        "mode_csv": "CSV Data Replay",
+        "mode_sim": "Synthetic Simulation",
+        "setpoint": "Target Setpoint",
+        "res_thresh": "Residual Anomaly Threshold",
+        "kp": "Base Kp",
+        "ki": "Base Ki",
+        "kd": "Base Kd",
+        "sim_note": "Synthetic Simulation — Computed automatically from simulation parameters below",
+        "sim_dur": "Simulation Duration (s)",
+        "noise_std": "Sensor Noise StdDev (σ)",
+        "fault_type": "Fault Scenario",
+        "fault_1": "Actuator Degradation (-65%)",
+        "fault_2": "Load Shock (-25 N)",
+        "fault_3": "Noise Burst + Actuator Loss",
+        "fault_4": "Nominal (No Fault)",
+        "fault_time": "Fault Injection Time (s)",
+        "m_fixed_rmse": "Fixed PID RMSE",
+        "m_zino_rmse": "ZINO Adaptive RMSE",
+        "m_kalman_sup": "Kalman Suppression",
+        "m_fdi_lat": "FDI Latency",
+        "none_flag": "None",
+        "csv_note": "CSV Data Replay — Upload a sensor CSV log or download the sample log to inspect real/logged series",
+        "upload_csv": "Upload CSV File",
+        "fallback_dt": "Fallback dt (s)",
+        "download_sample": "Download Sample CSV",
+        "csv_read_err": "Could not read CSV file:",
+        "no_num_err": "CSV has no numeric columns.",
+        "meas_col": "Measurement Column",
+        "time_col": "Time Column",
+        "auto_dt": "Auto-generate from dt",
+        "min_rows_err": "Need at least 5 valid numeric points.",
+        "m_samples": "Samples",
+        "m_raw_rmse": "Raw RMSE",
+        "m_kf_rmse": "Kalman RMSE",
+        "m_anomalies": "Anomalies",
+        "x_time": "Time (seconds)",
+        "y_state_sim": "Physical State",
+        "y_sev_gain": "Severity (%) / Gain",
+        "y_state_csv": "Signal / State",
+        "y_res_gain": "Residual / Gain",
+        "l_setpoint": "Setpoint",
+        "l_noisy": "Noisy Sensor",
+        "l_fixed": "Fixed PID",
+        "l_zino": "ZINO Adaptive",
+        "l_sev": "Fault Severity (%)",
+        "l_kp": "Adaptive Kp(t)",
+        "l_raw_csv": "Raw CSV",
+        "l_kf_est": "Kalman Estimate",
+        "l_res": "Residual",
+        "l_thresh": "Threshold",
+    },
+    "RU": {
+        "dir": "ltr",
+        "title": "ZINO Neuro-Adaptive Control & FDI Simulator",
+        "subtitle": "Модель 2-го порядка • Дискретный фильтр Калмана • Обнаружение и изоляция отказов • CSV Replay",
+        "lang_picker_label": "Язык интерфейса и символ",
+        "sidebar_header": "Панель управления и Replay",
+        "mode_label": "Режим работы",
+        "mode_csv": "Воспроизведение CSV",
+        "mode_sim": "Синтетическая симуляция",
+        "setpoint": "Целевое значение (Setpoint)",
+        "res_thresh": "Порог невязки аномалии",
+        "kp": "Базовый Kp",
+        "ki": "Базовый Ki",
+        "kd": "Базовый Kd",
+        "sim_note": "Синтетическая симуляция — рассчитывается автоматически по заданным параметрам",
+        "sim_dur": "Длительность (с)",
+        "noise_std": "Шум датчика (σ)",
+        "fault_type": "Сценарий отказа",
+        "fault_1": "Деградация привода (-65%)",
+        "fault_2": "Удар нагрузки (-25 Н)",
+        "fault_3": "Всплеск шума + потеря привода",
+        "fault_4": "Номинальный режим (без отказа)",
+        "fault_time": "Время возникновения отказа (с)",
+        "m_fixed_rmse": "RMSE классического PID",
+        "m_zino_rmse": "RMSE адаптивного ZINO",
+        "m_kalman_sup": "Подавление шума Калмана",
+        "m_fdi_lat": "Задержка FDI",
+        "none_flag": "Нет",
+        "csv_note": "Воспроизведение CSV — загрузите CSV-лог датчика или скачайте пример для анализа",
+        "upload_csv": "Загрузить CSV-файл",
+        "fallback_dt": "Шаг dt по умолчанию (с)",
+        "download_sample": "Скачать пример CSV",
+        "csv_read_err": "Не удалось прочитать CSV-файл:",
+        "no_num_err": "В CSV нет числовых столбцов.",
+        "meas_col": "Столбец измерений",
+        "time_col": "Столбец времени",
+        "auto_dt": "Автоматически из dt",
+        "min_rows_err": "Нужно минимум 5 числовых точек.",
+        "m_samples": "Отсчётов",
+        "m_raw_rmse": "RMSE исходного сигнала",
+        "m_kf_rmse": "RMSE оценки Калмана",
+        "m_anomalies": "Аномалий",
+        "x_time": "Время (секунды)",
+        "y_state_sim": "Состояние объекта",
+        "y_sev_gain": "Тяжесть (%) / Коэфф.",
+        "y_state_csv": "Сигнал / Состояние",
+        "y_res_gain": "Невязка / Коэфф.",
+        "l_setpoint": "Уставка",
+        "l_noisy": "Зашумлённый датчик",
+        "l_fixed": "Фиксированный PID",
+        "l_zino": "Адаптивный ZINO",
+        "l_sev": "Тяжесть отказа (%)",
+        "l_kp": "Адаптивный Kp(t)",
+        "l_raw_csv": "Исходный CSV",
+        "l_kf_est": "Оценка Калмана",
+        "l_res": "Невязка",
+        "l_thresh": "Порог",
+    },
+    "AR": {
+        "dir": "rtl",
+        "title": "ZINO Neuro-Adaptive Control & FDI Simulator",
+        "subtitle": "نموذج مرتبة ثانية • مرشح كالمان المنفصل • كشف وعزل الأعطال • إعادة تشغيل CSV",
+        "lang_picker_label": "لغة الواجهة والرمز",
+        "sidebar_header": "لوحة التحكم وإعادة التشغيل",
+        "mode_label": "وضع التشغيل",
+        "mode_csv": "إعادة تشغيل بيانات CSV",
+        "mode_sim": "محاكاة اصطناعية",
+        "setpoint": "نقطة الضبط المستهدفة",
+        "res_thresh": "عتبة شذوذ الباقي",
+        "kp": "أساس Kp",
+        "ki": "أساس Ki",
+        "kd": "أساس Kd",
+        "sim_note": "محاكاة اصطناعية — تُحسب تلقائياً بناءً على إعدادات المحاكاة أدناه",
+        "sim_dur": "مدة المحاكاة (ثانية)",
+        "noise_std": "انحراف ضوضاء المستشعر (σ)",
+        "fault_type": "سيناريو العطل",
+        "fault_1": "تدهور المشغّل (-65%)",
+        "fault_2": "صدمة حمل (-25 نيوتن)",
+        "fault_3": "اندفاع ضوضاء + فقدان المشغّل",
+        "fault_4": "تشغيل اسمي (بدون عطل)",
+        "fault_time": "زمن حدوث العطل (ثانية)",
+        "m_fixed_rmse": "خطأ PID الثابت (RMSE)",
+        "m_zino_rmse": "خطأ ZINO التكيفي (RMSE)",
+        "m_kalman_sup": "كبح ضوضاء كالمان",
+        "m_fdi_lat": "زمن اكتشاف العطل",
+        "none_flag": "لا يوجد",
+        "csv_note": "إعادة تشغيل CSV — ارفع ملف CSV لقراءات مستشعر أو حمّل العينة الجاهزة للفحص",
+        "upload_csv": "رفع ملف CSV",
+        "fallback_dt": "الخطوة الزمنية الافتراضية dt (ثانية)",
+        "download_sample": "تنزيل ملف CSV تجريبي",
+        "csv_read_err": "تعذر قراءة ملف CSV:",
+        "no_num_err": "ملف CSV لا يحتوي على أعمدة رقمية.",
+        "meas_col": "عمود القياس",
+        "time_col": "عمود الزمن",
+        "auto_dt": "توليد تلقائي من dt",
+        "min_rows_err": "يلزم وجود 5 نقاط رقمية صالحة على الأقل.",
+        "m_samples": "عدد العينات",
+        "m_raw_rmse": "خطأ القراءة الخام",
+        "m_kf_rmse": "خطأ تقدير كالمان",
+        "m_anomalies": "حالات الشذوذ",
+        "x_time": "الزمن (ثوانٍ)",
+        "y_state_sim": "الحالة الفيزيائية",
+        "y_sev_gain": "شدة العطل (%) / الكسب",
+        "y_state_csv": "الإشارة / الحالة",
+        "y_res_gain": "الباقي / الكسب",
+        "l_setpoint": "نقطة الضبط",
+        "l_noisy": "مستشعر مشوّش",
+        "l_fixed": "PID ثابت",
+        "l_zino": "ZINO التكيفي",
+        "l_sev": "شدة العطل (%)",
+        "l_kp": "الكسب التكيفي Kp(t)",
+        "l_raw_csv": "بيانات CSV الخام",
+        "l_kf_est": "تقدير كالمان",
+        "l_res": "الباقي المعياري",
+        "l_thresh": "العتبة",
+    },
+}
+
+T = TRANSLATIONS[st.session_state.lang]
+is_rtl = T["dir"] == "rtl"
+
+# ==========================================
+# 2. Rare Ash-Grey Theme & Input Contrast
+# ==========================================
 st.markdown(
-    """
+    f"""
 <style>
-    .stApp {
-        background-color: #5A1425;
+    .stApp {{
+        background-color: #2B303A;
         color: #E8F8F0;
-    }
-    .stApp > header {
-        background-color: #5A1425;
-    }
-    section[data-testid="stSidebar"] {
-        background-color: #480F1D;
+        direction: {T["dir"]};
+    }}
+    .stApp > header {{
+        background-color: #2B303A;
+    }}
+    section[data-testid="stSidebar"] {{
+        background-color: #22262E;
         border-right: 2px solid #7A5600;
-    }
-    section[data-testid="stSidebar"] * {
-        color: #E8F8F0 !important;
-    }
-    .zino-header-card {
-        background: linear-gradient(135deg, #6B1D2F 0%, #3E0C18 100%);
+        direction: {T["dir"]};
+    }}
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] div {{
+        color: #E8F8F0;
+    }}
+    section[data-testid="stSidebar"] input {{
+        background-color: #E8F8F0 !important;
+        color: #1F2421 !important;
+        font-weight: 700 !important;
+    }}
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div {{
+        background-color: #E8F8F0 !important;
+        color: #1F2421 !important;
+        font-weight: 700 !important;
+    }}
+    section[data-testid="stSidebar"] div[data-baseweb="select"] span {{
+        color: #1F2421 !important;
+    }}
+    section[data-testid="stSidebar"] button {{
+        background-color: #E8F8F0 !important;
+        color: #22262E !important;
+        border: 2px solid #7A5600 !important;
+        font-weight: 700 !important;
+    }}
+    .zino-header-card {{
+        background: linear-gradient(135deg, #383E4A 0%, #232730 100%);
         border: 2px solid #7A5600;
         border-radius: 14px;
         padding: 20px 24px;
-        margin-bottom: 18px;
-    }
-    .zino-top {
+        margin-bottom: 16px;
+    }}
+    .zino-top {{
         display: flex;
         align-items: center;
         gap: 16px;
         margin-bottom: 8px;
-    }
-    .zino-title {
+    }}
+    .zino-title {{
         font-size: 24px;
         font-weight: 800;
         color: #E8F8F0;
         margin: 0;
         line-height: 1.25;
-    }
-    .zino-sub {
+    }}
+    .zino-sub {{
         font-size: 13px;
         color: #E8F8F0;
         opacity: 0.9;
         margin: 4px 0 12px 0;
-    }
-    .zino-author {
+    }}
+    .zino-author {{
         display: inline-block;
         background-color: #E8F8F0;
-        color: #8E243B;
+        color: #A63A50;
         font-weight: 800;
         font-size: 13.5px;
         padding: 5px 14px;
         border-radius: 7px;
         border-left: 5px solid #7A5600;
-    }
-    .zino-mode-bar {
+    }}
+    .zino-lang-bar {{
+        background-color: #383E4A;
+        border: 1.5px solid #7A5600;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+    }}
+    .zino-lang-caption {{
+        color: #E8F8F0;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }}
+    .zino-landmark-pill {{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: #2B303A;
+        color: #E8F8F0;
+        border: 1px solid #7A5600;
+        border-radius: 8px;
+        padding: 5px 10px;
+        margin: 0 6px 6px 0;
+        font-size: 12.5px;
+        font-weight: 600;
+    }}
+    .zino-mode-bar {{
         background-color: #E8F8F0;
         color: #7A5600;
         border-left: 6px solid #7A5600;
@@ -101,45 +357,75 @@ st.markdown(
         font-weight: 700;
         font-size: 13.5px;
         margin-bottom: 16px;
-    }
-    div[data-testid="stMetric"] {
+    }}
+    div[data-testid="stMetric"] {{
         background-color: #E8F8F0;
         border: 2px solid #7A5600;
         border-radius: 12px;
         padding: 14px 16px;
-    }
+    }}
     div[data-testid="stMetric"] label,
-    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
-        color: #5A1425 !important;
-    }
-    div[data-testid="stMetric"] div[data-testid="stMetricDelta"] {
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {{
+        color: #22262E !important;
+    }}
+    div[data-testid="stMetric"] div[data-testid="stMetricDelta"] {{
         color: #7A5600 !important;
-    }
-    div[data-testid="stAlert"] {
+    }}
+    div[data-testid="stAlert"] {{
         background-color: #E8F8F0;
-        color: #5A1425;
+        color: #22262E;
         border: 2px solid #7A5600;
-    }
+    }}
 </style>
 """,
     unsafe_allow_html=True,
 )
 
+# Header Banner
 st.markdown(
     f"""
 <div class="zino-header-card">
     <div class="zino-top">
         <div>{UNIQUE_EMBLEM_SVG}</div>
-        <div class="zino-title">ZINO Neuro-Adaptive Control &amp; FDI Simulator</div>
+        <div class="zino-title">{T["title"]}</div>
     </div>
-    <div class="zino-sub">Second-Order Plant • Discrete Kalman Filter • Fault Detection &amp; Isolation • CSV Replay</div>
+    <div class="zino-sub">{T["subtitle"]}</div>
     <div class="zino-author">Ismail Hasasna</div>
 </div>
 """,
     unsafe_allow_html=True,
 )
 
+# Language Switcher with Twin Towers (EN), Red Square (RU), and Kaaba (AR)
+st.markdown(
+    f"""
+<div class="zino-lang-bar">
+    <div class="zino-lang-caption">{T["lang_picker_label"]}</div>
+    <div>
+        <span class="zino-landmark-pill">{TWIN_TOWERS_SVG}<span>English (KL Twin Towers)</span></span>
+        <span class="zino-landmark-pill">{RED_SQUARE_SVG}<span>Русский (Красная площадь)</span></span>
+        <span class="zino-landmark-pill">{KAABA_SVG}<span>العربية (الكعبة المشرفة)</span></span>
+    </div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
 
+b_en, b_ru, b_ar = st.columns(3)
+if b_en.button("EN — English", use_container_width=True, key="btn_lang_en"):
+    st.session_state.lang = "EN"
+    st.rerun()
+if b_ru.button("RU — Русский", use_container_width=True, key="btn_lang_ru"):
+    st.session_state.lang = "RU"
+    st.rerun()
+if b_ar.button("AR — العربية", use_container_width=True, key="btn_lang_ar"):
+    st.session_state.lang = "AR"
+    st.rerun()
+
+
+# ==========================================
+# 3. Core Control, Kalman & Replay Classes
+# ==========================================
 class KalmanFilter1D:
     def __init__(self, dt, process_var, measurement_var, initial_state=0.0):
         self.dt = max(float(dt), 1e-4)
@@ -228,218 +514,11 @@ def sample_csv_df(dt=0.02, duration=20.0):
     return pd.DataFrame({"time": np.round(t, 4), "measurement": np.round(y, 4)})
 
 
-def style_fig(fig, y1, y2):
+def style_fig(fig, x_label, y1_label, y2_label):
     fig.update_layout(
         height=620,
         template="plotly_dark",
-        paper_bgcolor="#480F1D",
+        paper_bgcolor="#22262E",
         plot_bgcolor="#E8F8F0",
         font=dict(color="#E8F8F0"),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.03,
-            xanchor="left",
-            x=0.0,
-            bgcolor="#5A1425",
-            bordercolor="#7A5600",
-            borderwidth=1.5,
-            font=dict(color="#E8F8F0"),
-        ),
-        margin=dict(t=105, r=20, b=50, l=60),
-    )
-    fig.update_xaxes(
-        title_text="Time (seconds)",
-        gridcolor="rgba(107,29,47,0.18)",
-        tickfont=dict(color="#5A1425"),
-        title_font=dict(color="#E8F8F0"),
-        row=2,
-        col=1,
-    )
-    fig.update_yaxes(
-        title_text=y1,
-        gridcolor="rgba(107,29,47,0.18)",
-        tickfont=dict(color="#5A1425"),
-        title_font=dict(color="#E8F8F0"),
-        row=1,
-        col=1,
-    )
-    fig.update_yaxes(
-        title_text=y2,
-        gridcolor="rgba(122,86,0,0.22)",
-        tickfont=dict(color="#7A5600"),
-        title_font=dict(color="#E8F8F0"),
-        row=2,
-        col=1,
-    )
-    return fig
-
-
-mode = st.sidebar.radio("Operating Mode", ["CSV Data Replay", "Synthetic Simulation"])
-setpoint_val = st.sidebar.slider("Target Setpoint", 10.0, 120.0, 60.0, 5.0)
-res_thresh = st.sidebar.slider("Residual Anomaly Threshold", 1.2, 6.0, 2.4, 0.2)
-kp_init = st.sidebar.number_input("Base Kp", 0.5, 10.0, 2.2, 0.1)
-ki_init = st.sidebar.number_input("Base Ki", 0.1, 5.0, 0.9, 0.1)
-kd_init = st.sidebar.number_input("Base Kd", 0.1, 5.0, 1.1, 0.1)
-
-if mode == "Synthetic Simulation":
-    st.markdown(
-        '<div class="zino-mode-bar">Synthetic Simulation — Computed automatically from simulation parameters below</div>',
-        unsafe_allow_html=True,
-    )
-    sim_dur = st.sidebar.slider("Duration (s)", 10.0, 30.0, 20.0, 1.0)
-    noise_std = st.sidebar.slider("Sensor Noise (σ)", 0.1, 5.0, 1.5, 0.1)
-    fault_type = st.sidebar.selectbox(
-        "Fault Scenario",
-        [
-            "Actuator Degradation (-65%)",
-            "Load Shock (-25 N)",
-            "Noise Burst + Actuator Loss",
-            "Nominal (No Fault)",
-        ],
-    )
-    fault_t = st.sidebar.slider("Fault Time (s)", 3.0, sim_dur - 3.0, 8.0, 0.5)
-
-    dt = 0.02
-    steps = max(int(sim_dur / dt), 10)
-    t_arr = np.linspace(0.0, float(sim_dur), steps)
-
-    p_std, p_zino = SecondOrderPlant(dt), SecondOrderPlant(dt)
-    pid_std = AdaptivePIDController(dt, kp_init, ki_init, kd_init, adaptive=False)
-    pid_zino = AdaptivePIDController(dt, kp_init, ki_init, kd_init, adaptive=True)
-    kf = KalmanFilter1D(dt, process_var=0.05, measurement_var=max(noise_std**2, 1e-4))
-    rng = np.random.default_rng(42)
-
-    y_std_h, y_zino_h, z_h, kf_h, sev_h, kp_h = [], [], [], [], [], []
-    sev = 0.0
-    det_t = None
-
-    for t in t_arr:
-        load_d, n_mult, gain = 0.0, 1.0, 1.0
-        if t >= fault_t and fault_type != "Nominal (No Fault)":
-            if fault_type == "Actuator Degradation (-65%)":
-                gain = 0.35
-            elif fault_type == "Load Shock (-25 N)":
-                load_d = -25.0
-            elif fault_type == "Noise Burst + Actuator Loss":
-                gain, n_mult = 0.45, 3.2
-
-        p_std.actuator_gain = gain
-        p_zino.actuator_gain = gain
-
-        z_s = p_std.y + float(rng.normal(0.0, noise_std * n_mult))
-        y_std_h.append(p_std.step(pid_std.compute(setpoint_val, z_s, 0.0), load_d))
-
-        z_z = p_zino.y + float(rng.normal(0.0, noise_std * n_mult))
-        y_est, dy_est, n_res = kf.step(z_z)
-        if t > 2.0 and (abs(setpoint_val - y_est) > 4.5 or n_res > res_thresh):
-            sev = min(1.0, sev + 0.04)
-            if det_t is None and t >= fault_t:
-                det_t = float(t)
-        else:
-            sev = max(0.0, sev - 0.01)
-
-        y_zino_h.append(p_zino.step(pid_zino.compute(setpoint_val, y_est, dy_est, sev), load_d))
-        z_h.append(z_z)
-        kf_h.append(y_est)
-        sev_h.append(sev * 100.0)
-        kp_h.append(pid_zino.kp)
-
-    mask = t_arr >= fault_t if np.any(t_arr >= fault_t) else np.ones_like(t_arr, dtype=bool)
-    rmse_s = float(np.sqrt(np.mean((setpoint_val - np.array(y_std_h)[mask]) ** 2)))
-    rmse_z = float(np.sqrt(np.mean((setpoint_val - np.array(y_zino_h)[mask]) ** 2)))
-    imp = max(0.0, ((rmse_s - rmse_z) / max(rmse_s, 1e-6)) * 100.0)
-    sup = max(0.0, (1.0 - np.std(np.array(kf_h) - np.array(y_zino_h)) / max(np.std(np.array(z_h) - np.array(y_zino_h)), 1e-6)) * 100.0)
-
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Fixed PID RMSE", f"{rmse_s:.2f}")
-    c2.metric("ZINO Adaptive RMSE", f"{rmse_z:.2f}", delta=f"-{imp:.1f}% Error")
-    c3.metric("Kalman Suppression", f"{sup:.1f}%")
-    c4.metric("FDI Latency", f"{max(0.0, det_t - fault_t):.2f} s" if det_t is not None else "None")
-
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.12)
-    fig.add_trace(go.Scatter(x=t_arr, y=np.full_like(t_arr, setpoint_val), name="Setpoint", line=dict(color="#6B1D2F", dash="dash")), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=z_h, name="Noisy Sensor", mode="markers", marker=dict(size=3.5, color="rgba(122,86,0,0.5)")), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=y_std_h, name="Fixed PID", line=dict(color="#8E243B", width=2.2)), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=y_zino_h, name="ZINO Adaptive", line=dict(color="#1B7F5C", width=3)), row=1, col=1)
-    if fault_type != "Nominal (No Fault)":
-        fig.add_vline(x=fault_t, line_width=2, line_dash="dot", line_color="#7A5600", row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=sev_h, name="Fault Severity (%)", fill="tozeroy", line=dict(color="#7A5600")), row=2, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=kp_h, name="Adaptive Kp(t)", line=dict(color="#6B1D2F", width=2.4)), row=2, col=1)
-    st.plotly_chart(style_fig(fig, "Physical State", "Severity (%) / Gain"), use_container_width=True)
-
-else:
-    st.markdown(
-        '<div class="zino-mode-bar">CSV Data Replay — Upload a sensor CSV log or download the sample log to inspect real/logged series</div>',
-        unsafe_allow_html=True,
-    )
-    up = st.sidebar.file_uploader("Upload CSV", type=["csv"])
-    fb_dt = st.sidebar.number_input("Fallback dt (s)", 0.005, 1.0, 0.02, 0.005)
-    sample = sample_csv_df()
-    st.sidebar.download_button("Download Sample CSV", sample.to_csv(index=False).encode("utf-8"), "zino_sample.csv", "text/csv")
-
-    if up is not None:
-        try:
-            df = pd.read_csv(up)
-        except Exception as exc:
-            st.error(f"Could not read CSV file: {exc}")
-            st.stop()
-    else:
-        df = sample
-
-    num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
-    if not num_cols:
-        st.error("CSV has no numeric columns.")
-        st.stop()
-
-    m_col = st.sidebar.selectbox("Measurement Column", num_cols, index=num_cols.index("measurement") if "measurement" in num_cols else 0)
-    t_col = st.sidebar.selectbox("Time Column", ["Auto-generate from dt"] + [c for c in num_cols if c != m_col], index=0)
-
-    mask = df[m_col].notna()
-    z_s = df.loc[mask, m_col].to_numpy(dtype=float)
-    if len(z_s) < 5:
-        st.error("Need at least 5 numeric points.")
-        st.stop()
-
-    if t_col != "Auto-generate from dt":
-        t_s = df.loc[mask, t_col].to_numpy(dtype=float)
-        diffs = np.diff(t_s)
-        dt = float(np.median(diffs[diffs > 0])) if np.any(diffs > 0) else float(fb_dt)
-    else:
-        dt = float(fb_dt)
-        t_s = np.arange(len(z_s), dtype=float) * dt
-
-    d_s = np.diff(z_s)
-    r_var = max(float(np.var(d_s) / 2.0), 1e-4) if len(d_s) > 0 else 1.0
-    kf = KalmanFilter1D(dt, process_var=0.05, measurement_var=r_var, initial_state=float(z_s[0]))
-    pid_z = AdaptivePIDController(dt, kp_init, ki_init, kd_init, adaptive=True)
-
-    kf_h, res_h, kp_h = [], [], []
-    sev, anom = 0.0, 0
-    for zv in z_s:
-        ye, dye, nr = kf.step(float(zv))
-        if nr > res_thresh:
-            anom += 1
-            sev = min(1.0, sev + 0.08)
-        else:
-            sev = max(0.0, sev - 0.02)
-        _ = pid_z.compute(setpoint_val, ye, dye, sev)
-        kf_h.append(ye)
-        res_h.append(nr)
-        kp_h.append(pid_z.kp)
-
-    kf_arr = np.array(kf_h, dtype=float)
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Samples", int(len(z_s)))
-    c2.metric("Raw RMSE", f"{np.sqrt(np.mean((z_s - setpoint_val) ** 2)):.2f}")
-    c3.metric("Kalman RMSE", f"{np.sqrt(np.mean((kf_arr - setpoint_val) ** 2)):.2f}")
-    c4.metric("Anomalies", int(anom))
-
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.12)
-    fig.add_trace(go.Scatter(x=t_s, y=z_s, name="Raw CSV", mode="lines+markers", marker=dict(size=3, color="rgba(122,86,0,0.55)"), line=dict(color="#7A5600", width=1.4)), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=kf_arr, name="Kalman Estimate", line=dict(color="#1B7F5C", width=3)), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=np.full_like(t_s, setpoint_val), name="Setpoint", line=dict(color="#6B1D2F", dash="dash")), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=res_h, name="Residual", line=dict(color="#7A5600", width=2.2)), row=2, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=np.full_like(t_s, res_thresh), name="Threshold", line=dict(color="#8E243B", dash="dot")), row=2, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=kp_h, name="Adaptive Kp(t)", line=dict(color="#6B1D2F", width=2.4)), row=2, col=1)
-    st.plotly_chart(style_fig(fig, "Signal / State", "Residual / Gain"), use_container_width=True)
+        l
