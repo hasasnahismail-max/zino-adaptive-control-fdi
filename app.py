@@ -5,9 +5,6 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-# ==========================================
-# 1. Custom SVG Icons & Page Configuration
-# ==========================================
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="16" fill="#2B303A"/>
   <path d="M16 21 L24 11 L29 22 L36 10 L41 22 L49 13 L45 26 Z" fill="#7A5600"/>
@@ -27,7 +24,6 @@ UNIQUE_EMBLEM_SVG = """<svg width="58" height="58" viewBox="0 0 64 64" xmlns="ht
   <polygon points="45,42 52,48 45,54 38,48" fill="#7A5600"/>
 </svg>"""
 
-# Twin Towers inspired emblem for EN
 TWIN_TOWERS_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <rect x="6" y="7" width="6" height="21" rx="1" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.4"/>
   <rect x="20" y="7" width="6" height="21" rx="1" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.4"/>
@@ -36,7 +32,6 @@ TWIN_TOWERS_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http
   <line x1="12" y1="17" x2="20" y2="17" stroke="#7A5600" stroke-width="2"/>
 </svg>"""
 
-# Red Square towers inspired emblem for RU
 RED_SQUARE_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <rect x="5" y="13" width="6" height="15" fill="#E8F8F0" stroke="#7A5600" stroke-width="1.3"/>
   <polygon points="5,13 8,5 11,13" fill="#7A5600"/>
@@ -46,7 +41,6 @@ RED_SQUARE_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http:
   <polygon points="21,14 24,7 27,14" fill="#7A5600"/>
 </svg>"""
 
-# Kaaba inspired emblem for AR
 KAABA_SVG = """<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <rect x="6" y="7" width="20" height="20" rx="2" fill="#1F232B" stroke="#7A5600" stroke-width="1.6"/>
   <line x1="6" y1="13" x2="26" y2="13" stroke="#7A5600" stroke-width="2.4"/>
@@ -240,11 +234,7 @@ TRANSLATIONS = {
 }
 
 T = TRANSLATIONS[st.session_state.lang]
-is_rtl = T["dir"] == "rtl"
 
-# ==========================================
-# 2. Rare Ash-Grey Theme & Input Contrast
-# ==========================================
 st.markdown(
     f"""
 <style>
@@ -381,7 +371,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Header Banner
 st.markdown(
     f"""
 <div class="zino-header-card">
@@ -396,7 +385,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Language Switcher with Twin Towers (EN), Red Square (RU), and Kaaba (AR)
 st.markdown(
     f"""
 <div class="zino-lang-bar">
@@ -423,9 +411,6 @@ if b_ar.button("AR — العربية", use_container_width=True, key="btn_lang_
     st.rerun()
 
 
-# ==========================================
-# 3. Core Control, Kalman & Replay Classes
-# ==========================================
 class KalmanFilter1D:
     def __init__(self, dt, process_var, measurement_var, initial_state=0.0):
         self.dt = max(float(dt), 1e-4)
@@ -521,4 +506,27 @@ def style_fig(fig, x_label, y1_label, y2_label):
         paper_bgcolor="#22262E",
         plot_bgcolor="#E8F8F0",
         font=dict(color="#E8F8F0"),
-        l
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.03,
+            xanchor="left",
+            x=0.0,
+            bgcolor="#2B303A",
+            bordercolor="#7A5600",
+            borderwidth=1.5,
+            font=dict(color="#E8F8F0"),
+        ),
+        margin=dict(t=105, r=20, b=50, l=60),
+    )
+    fig.update_xaxes(
+        title_text=x_label,
+        gridcolor="rgba(43,48,58,0.18)",
+        tickfont=dict(color="#22262E"),
+        title_font=dict(color="#E8F8F0"),
+        row=2,
+        col=1,
+    )
+    fig.update_yaxes(
+        title_text=y1_label,
+        gridcolor="rgba(43,48,5
