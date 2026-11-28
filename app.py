@@ -196,9 +196,7 @@ def draw_fig(fig, xl, y1, y2):
     fig.update_yaxes(title_text=y1, gridcolor="rgba(43,48,58,0.18)", tickfont=dict(color="#22262E"), row=1, col=1)
     fig.update_yaxes(title_text=y2, gridcolor="rgba(122,86,0,0.22)", tickfont=dict(color="#7A5600"), row=2, col=1)
     return fig
-
-
-st.sidebar.markdown(f"### {T['sb']}")
+    st.sidebar.markdown(f"### {T['sb']}")
 mode = st.sidebar.radio(T["mode"], [T["m_csv"], T["m_sim"]])
 sp = st.sidebar.slider(T["sp"], 10.0, 120.0, 60.0, 5.0)
 thr = st.sidebar.slider(T["thr"], 1.2, 6.0, 2.4, 0.2)
@@ -244,7 +242,10 @@ if mode == T["m_sim"]:
         else:
             sev = max(0.0, sev - 0.01)
         yz.append(pz.step(pidz.out(sp, ye, dye, sev), ld))
-        zh.append(zz); kfh.append(ye); svh.append(sev * 100.0); kph.append(pidz.kp)
+        zh.append(zz)
+        kfh.append(ye)
+        svh.append(sev * 100.0)
+        kph.append(pidz.kp)
 
     m = t_arr >= ft if np.any(t_arr >= ft) else np.ones_like(t_arr, dtype=bool)
     rs = float(np.sqrt(np.mean((sp - np.array(ys)[m]) ** 2)))
@@ -253,7 +254,9 @@ if mode == T["m_sim"]:
     sup = max(0.0, (1.0 - np.std(np.array(kfh) - np.array(yz)) / max(np.std(np.array(zh) - np.array(yz)), 1e-6)) * 100.0)
 
     a, b, c, d = st.columns(4)
-    a.metric(T["c1"], f"{rs:.2f}"); b.metric(T["c2"], f"{rz:.2f}", delta=f"-{imp:.1f}%"); c.metric(T["c3"], f"{sup:.1f}%")
+    a.metric(T["c1"], f"{rs:.2f}")
+    b.metric(T["c2"], f"{rz:.2f}", delta=f"-{imp:.1f}%")
+    c.metric(T["c3"], f"{sup:.1f}%")
     d.metric(T["c4"], f"{max(0.0, det - ft):.2f} s" if det is not None else T["none"])
 
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.12)
@@ -294,7 +297,7 @@ else:
     kf = KF1D(dt, 0.05, rv, float(zs[0]))
     pz = APID(dt, kp_b, ki_b, kd_b, True)
     kfh, rsh, kph = [], [], []
-    sev = anom = 0.0
+    sev = 0.0
     anom = 0
     for zv in zs:
         ye, dye, nr = kf.step(float(zv))
@@ -304,12 +307,21 @@ else:
         else:
             sev = max(0.0, sev - 0.02)
         _ = pz.out(sp, ye, dye, sev)
-        kfh.append(ye); rsh.append(nr); kph.append(pz.kp)
+        kfh.append(ye)
+        rsh.append(nr)
+        kph.append(pz.kp)
     kfa = np.array(kfh, dtype=float)
     a, b, c, d = st.columns(4)
-    a.metric(T["s1"], int(len(zs))); b.metric(T["s2"], f"{np.sqrt(np.mean((zs - sp) ** 2)):.2f}")
-    c.metric(T["s3"], f"{np.sqrt(np.mean((kfa - sp) ** 2)):.2f}"); d.metric(T["s4"], int(anom))
+    a.metric(T["s1"], int(len(zs)))
+    b.metric(T["s2"], f"{np.sqrt(np.mean((zs - sp) ** 2)):.2f}")
+    c.metric(T["s3"], f"{np.sqrt(np.mean((kfa - sp) ** 2)):.2f}")
+    d.metric(T["s4"], int(anom))
 
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.12)
     fig.add_trace(go.Scatter(x=ts, y=zs, name=T["l_rw"], mode="lines+markers", marker=dict(size=3, color="rgba(122,86,0,0.55)"), line=dict(color="#7A5600", width=1.4)), row=1, col=1)
-    fig.add_trace(go.Scatter(x=ts, y=kfa, name=T["l_kf"], line=dict(color="#1B7F5C", width=3)),
+    fig.add_trace(go.Scatter(x=ts, y=kfa, name=T["l_kf"], line=dict(color="#1B7F5C", width=3)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=ts, y=np.full_like(ts, sp), name=T["l_sp"], line=dict(color="#2B303A", dash="dash")), row=1, col=1)
+    fig.add_trace(go.Scatter(x=ts, y=rsh, name=T["l_rs"], line=dict(color="#7A5600", width=2.2)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=ts, y=np.full_like(ts, thr), name=T["l_th"], line=dict(color="#A63A50", dash="dot")), row=2, col=1)
+    fig.add_trace(go.Scatter(x=ts, y=kph, name=T["l_kp"], line=dict(color="#2B303A", width=2.4)), row=2, col=1)
+    st.plotly_chart(draw_fig(fig, T["xt"], T["y1c"], T["y2c"]), use_container_width=True)
