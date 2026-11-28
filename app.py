@@ -5,11 +5,14 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
+# ==========================================
+# 1. Unique Emblem & Page Configuration
+# ==========================================
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#6B1D2F"/>
-  <path d="M16 20 L24 11 L29 21 L36 10 L41 21 L49 13 L45 25 Z" fill="#7A5600"/>
-  <path d="M12 38 Q22 25 32 38 T52 34" fill="none" stroke="#E8F8F0" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="46" cy="46" r="6" fill="none" stroke="#E8F8F0" stroke-width="3"/>
+  <rect width="64" height="64" rx="16" fill="#5A1425"/>
+  <path d="M16 21 L24 11 L29 22 L36 10 L41 22 L49 13 L45 26 Z" fill="#7A5600"/>
+  <path d="M12 40 Q22 26 32 40 T52 35" fill="none" stroke="#E8F8F0" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="46,42 53,48 46,54 39,48" fill="#E8F8F0" stroke="#7A5600" stroke-width="2"/>
 </svg>"""
 
 FAVICON_URI = (
@@ -17,12 +20,11 @@ FAVICON_URI = (
     + base64.b64encode(FAVICON_SVG.encode("utf-8")).decode("utf-8")
 )
 
-BADGE_SVG = """<svg width="54" height="54" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="32,3 58,18 58,46 32,61 6,46 6,18" fill="#E8F8F0" stroke="#7A5600" stroke-width="2.5"/>
-  <path d="M18 22 L25 12 L30 23 L36 11 L41 23 L47 14 L44 26 Z" fill="#6B1D2F"/>
-  <path d="M14 39 Q23 27 32 39 T50 35" fill="none" stroke="#8E243B" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="44" cy="47" r="6.5" fill="none" stroke="#7A5600" stroke-width="2.6"/>
-  <line x1="48.8" y1="51.8" x2="53.5" y2="56.5" stroke="#7A5600" stroke-width="2.8" stroke-linecap="round"/>
+UNIQUE_EMBLEM_SVG = """<svg width="58" height="58" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="32,2 59,17 59,47 32,62 5,47 5,17" fill="#E8F8F0" stroke="#7A5600" stroke-width="3"/>
+  <path d="M17 22 L25 11 L30 23 L36 10 L41 23 L48 13 L44 26 Z" fill="#6B1D2F"/>
+  <path d="M13 40 Q22 27 32 40 T51 35" fill="none" stroke="#8E243B" stroke-width="3.2" stroke-linecap="round"/>
+  <polygon points="45,42 52,48 45,54 38,48" fill="#7A5600"/>
 </svg>"""
 
 st.set_page_config(
@@ -31,27 +33,92 @@ st.set_page_config(
     layout="wide",
 )
 
+# Color System:
+# Deep Maroon Canvas: #5A1425 / #6B1D2F
+# Very Light Green: #E8F8F0
+# Very Dark Yellow: #7A5600
+# Distinct Signature Maroon: #8E243B
+
 st.markdown(
     """
 <style>
-    .stApp { background-color: #F6FBF8; color: #1F2421; }
-    section[data-testid="stSidebar"] { background-color: #EFE8EA; border-right: 2px solid #6B1D2F; }
-    .zino-banner {
-        background: linear-gradient(135deg, #6B1D2F 0%, #4A1220 100%);
-        color: #E8F8F0; padding: 18px 22px; border-radius: 12px;
-        border-bottom: 5px solid #7A5600; margin-bottom: 16px;
+    .stApp {
+        background-color: #5A1425;
+        color: #E8F8F0;
     }
-    .zino-row { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
-    .zino-title { font-size: 24px; font-weight: 800; color: #E8F8F0; margin: 0; }
-    .zino-sub { font-size: 13px; color: #E8F8F0; opacity: 0.92; margin: 4px 0 10px 0; }
-    .zino-sig {
-        display: inline-block; background-color: #E8F8F0; color: #8E243B;
-        font-weight: 700; font-size: 13px; padding: 5px 12px; border-radius: 6px;
-        border-left: 4px solid #7A5600;
+    .stApp > header {
+        background-color: #5A1425;
     }
-    .zino-note {
-        background-color: #E8F8F0; color: #7A5600; border-left: 5px solid #7A5600;
-        padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 12px;
+    section[data-testid="stSidebar"] {
+        background-color: #480F1D;
+        border-right: 2px solid #7A5600;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #E8F8F0 !important;
+    }
+    .zino-header-card {
+        background: linear-gradient(135deg, #6B1D2F 0%, #3E0C18 100%);
+        border: 2px solid #7A5600;
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-bottom: 18px;
+    }
+    .zino-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 8px;
+    }
+    .zino-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #E8F8F0;
+        margin: 0;
+        line-height: 1.25;
+    }
+    .zino-sub {
+        font-size: 13px;
+        color: #E8F8F0;
+        opacity: 0.9;
+        margin: 4px 0 12px 0;
+    }
+    .zino-author {
+        display: inline-block;
+        background-color: #E8F8F0;
+        color: #8E243B;
+        font-weight: 800;
+        font-size: 13.5px;
+        padding: 5px 14px;
+        border-radius: 7px;
+        border-left: 5px solid #7A5600;
+    }
+    .zino-mode-bar {
+        background-color: #E8F8F0;
+        color: #7A5600;
+        border-left: 6px solid #7A5600;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-weight: 700;
+        font-size: 13.5px;
+        margin-bottom: 16px;
+    }
+    div[data-testid="stMetric"] {
+        background-color: #E8F8F0;
+        border: 2px solid #7A5600;
+        border-radius: 12px;
+        padding: 14px 16px;
+    }
+    div[data-testid="stMetric"] label,
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
+        color: #5A1425 !important;
+    }
+    div[data-testid="stMetric"] div[data-testid="stMetricDelta"] {
+        color: #7A5600 !important;
+    }
+    div[data-testid="stAlert"] {
+        background-color: #E8F8F0;
+        color: #5A1425;
+        border: 2px solid #7A5600;
     }
 </style>
 """,
@@ -60,13 +127,13 @@ st.markdown(
 
 st.markdown(
     f"""
-<div class="zino-banner">
-    <div class="zino-row">
-        <div>{BADGE_SVG}</div>
+<div class="zino-header-card">
+    <div class="zino-top">
+        <div>{UNIQUE_EMBLEM_SVG}</div>
         <div class="zino-title">ZINO Neuro-Adaptive Control &amp; FDI Simulator</div>
     </div>
     <div class="zino-sub">Second-Order Plant • Discrete Kalman Filter • Fault Detection &amp; Isolation • CSV Replay</div>
-    <div class="zino-sig">تصميم اسماعيل حساسنة Ismail Hasasna</div>
+    <div class="zino-author">Ismail Hasasna</div>
 </div>
 """,
     unsafe_allow_html=True,
@@ -164,29 +231,51 @@ def sample_csv_df(dt=0.02, duration=20.0):
 def style_fig(fig, y1, y2):
     fig.update_layout(
         height=620,
-        template="plotly_white",
-        paper_bgcolor="#F6FBF8",
+        template="plotly_dark",
+        paper_bgcolor="#480F1D",
         plot_bgcolor="#E8F8F0",
-        font=dict(color="#1F2421"),
+        font=dict(color="#E8F8F0"),
         legend=dict(
             orientation="h",
             yanchor="bottom",
             y=1.03,
             xanchor="left",
             x=0.0,
-            bgcolor="rgba(232, 248, 240, 0.92)",
+            bgcolor="#5A1425",
             bordercolor="#7A5600",
-            borderwidth=1,
+            borderwidth=1.5,
+            font=dict(color="#E8F8F0"),
         ),
         margin=dict(t=105, r=20, b=50, l=60),
     )
-    fig.update_xaxes(title_text="Time (seconds)", gridcolor="rgba(107,29,47,0.14)", row=2, col=1)
-    fig.update_yaxes(title_text=y1, gridcolor="rgba(107,29,47,0.14)", row=1, col=1)
-    fig.update_yaxes(title_text=y2, gridcolor="rgba(122,86,0,0.18)", row=2, col=1)
+    fig.update_xaxes(
+        title_text="Time (seconds)",
+        gridcolor="rgba(107,29,47,0.18)",
+        tickfont=dict(color="#5A1425"),
+        title_font=dict(color="#E8F8F0"),
+        row=2,
+        col=1,
+    )
+    fig.update_yaxes(
+        title_text=y1,
+        gridcolor="rgba(107,29,47,0.18)",
+        tickfont=dict(color="#5A1425"),
+        title_font=dict(color="#E8F8F0"),
+        row=1,
+        col=1,
+    )
+    fig.update_yaxes(
+        title_text=y2,
+        gridcolor="rgba(122,86,0,0.22)",
+        tickfont=dict(color="#7A5600"),
+        title_font=dict(color="#E8F8F0"),
+        row=2,
+        col=1,
+    )
     return fig
 
 
-mode = st.sidebar.radio("Operating Mode", ["Synthetic Simulation", "CSV Data Replay"])
+mode = st.sidebar.radio("Operating Mode", ["CSV Data Replay", "Synthetic Simulation"])
 setpoint_val = st.sidebar.slider("Target Setpoint", 10.0, 120.0, 60.0, 5.0)
 res_thresh = st.sidebar.slider("Residual Anomaly Threshold", 1.2, 6.0, 2.4, 0.2)
 kp_init = st.sidebar.number_input("Base Kp", 0.5, 10.0, 2.2, 0.1)
@@ -194,7 +283,10 @@ ki_init = st.sidebar.number_input("Base Ki", 0.1, 5.0, 0.9, 0.1)
 kd_init = st.sidebar.number_input("Base Kd", 0.1, 5.0, 1.1, 0.1)
 
 if mode == "Synthetic Simulation":
-    st.markdown('<div class="zino-note">Synthetic Physical Simulation — Kalman State Estimation, FDI &amp; Adaptive PID</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="zino-mode-bar">Synthetic Simulation — Computed automatically from simulation parameters below</div>',
+        unsafe_allow_html=True,
+    )
     sim_dur = st.sidebar.slider("Duration (s)", 10.0, 30.0, 20.0, 1.0)
     noise_std = st.sidebar.slider("Sensor Noise (σ)", 0.1, 5.0, 1.5, 0.1)
     fault_type = st.sidebar.selectbox(
@@ -267,23 +359,34 @@ if mode == "Synthetic Simulation":
 
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.12)
     fig.add_trace(go.Scatter(x=t_arr, y=np.full_like(t_arr, setpoint_val), name="Setpoint", line=dict(color="#6B1D2F", dash="dash")), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=z_h, name="Noisy Sensor", mode="markers", marker=dict(size=3.5, color="rgba(122,86,0,0.45)")), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=y_std_h, name="Fixed PID", line=dict(color="#8E243B", width=2)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=t_arr, y=z_h, name="Noisy Sensor", mode="markers", marker=dict(size=3.5, color="rgba(122,86,0,0.5)")), row=1, col=1)
+    fig.add_trace(go.Scatter(x=t_arr, y=y_std_h, name="Fixed PID", line=dict(color="#8E243B", width=2.2)), row=1, col=1)
     fig.add_trace(go.Scatter(x=t_arr, y=y_zino_h, name="ZINO Adaptive", line=dict(color="#1B7F5C", width=3)), row=1, col=1)
     if fault_type != "Nominal (No Fault)":
         fig.add_vline(x=fault_t, line_width=2, line_dash="dot", line_color="#7A5600", row=1, col=1)
     fig.add_trace(go.Scatter(x=t_arr, y=sev_h, name="Fault Severity (%)", fill="tozeroy", line=dict(color="#7A5600")), row=2, col=1)
-    fig.add_trace(go.Scatter(x=t_arr, y=kp_h, name="Adaptive Kp(t)", line=dict(color="#6B1D2F", width=2.2)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=t_arr, y=kp_h, name="Adaptive Kp(t)", line=dict(color="#6B1D2F", width=2.4)), row=2, col=1)
     st.plotly_chart(style_fig(fig, "Physical State", "Severity (%) / Gain"), use_container_width=True)
 
 else:
-    st.markdown('<div class="zino-note">CSV Data Replay — Replaying Sensor Logs Through Kalman Filter &amp; Anomaly Monitor</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="zino-mode-bar">CSV Data Replay — Upload a sensor CSV log or download the sample log to inspect real/logged series</div>',
+        unsafe_allow_html=True,
+    )
     up = st.sidebar.file_uploader("Upload CSV", type=["csv"])
     fb_dt = st.sidebar.number_input("Fallback dt (s)", 0.005, 1.0, 0.02, 0.005)
     sample = sample_csv_df()
     st.sidebar.download_button("Download Sample CSV", sample.to_csv(index=False).encode("utf-8"), "zino_sample.csv", "text/csv")
 
-    df = pd.read_csv(up) if up is not None else sample
+    if up is not None:
+        try:
+            df = pd.read_csv(up)
+        except Exception as exc:
+            st.error(f"Could not read CSV file: {exc}")
+            st.stop()
+    else:
+        df = sample
+
     num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
     if not num_cols:
         st.error("CSV has no numeric columns.")
@@ -333,10 +436,10 @@ else:
     c4.metric("Anomalies", int(anom))
 
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.12)
-    fig.add_trace(go.Scatter(x=t_s, y=z_s, name="Raw CSV", mode="lines+markers", marker=dict(size=3, color="rgba(122,86,0,0.5)"), line=dict(color="#7A5600", width=1.3)), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=kf_arr, name="Kalman Estimate", line=dict(color="#1B7F5C", width=2.8)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=t_s, y=z_s, name="Raw CSV", mode="lines+markers", marker=dict(size=3, color="rgba(122,86,0,0.55)"), line=dict(color="#7A5600", width=1.4)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=t_s, y=kf_arr, name="Kalman Estimate", line=dict(color="#1B7F5C", width=3)), row=1, col=1)
     fig.add_trace(go.Scatter(x=t_s, y=np.full_like(t_s, setpoint_val), name="Setpoint", line=dict(color="#6B1D2F", dash="dash")), row=1, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=res_h, name="Residual", line=dict(color="#7A5600", width=2)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=t_s, y=res_h, name="Residual", line=dict(color="#7A5600", width=2.2)), row=2, col=1)
     fig.add_trace(go.Scatter(x=t_s, y=np.full_like(t_s, res_thresh), name="Threshold", line=dict(color="#8E243B", dash="dot")), row=2, col=1)
-    fig.add_trace(go.Scatter(x=t_s, y=kp_h, name="Adaptive Kp(t)", line=dict(color="#6B1D2F", width=2.2)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=t_s, y=kp_h, name="Adaptive Kp(t)", line=dict(color="#6B1D2F", width=2.4)), row=2, col=1)
     st.plotly_chart(style_fig(fig, "Signal / State", "Residual / Gain"), use_container_width=True)
