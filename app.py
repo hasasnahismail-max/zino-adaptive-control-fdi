@@ -221,7 +221,7 @@ def inject_dark_theme(lang: str) -> None:
         unsafe_allow_html=True,
 )
     class KF1D:
-    def __init__(self, q: float = 0.02, r: float = 0.60):
+def __init__(self, q: float = 0.02, r: float = 0.60):
         self.q = max(float(q), 1e-6)
         self.r = max(float(r), 1e-4)
         self.x = None
@@ -241,28 +241,7 @@ def inject_dark_theme(lang: str) -> None:
         k = p_pred / (p_pred + self.r)
         self.x = x_pred + k * (z_val - x_pred)
         self.p = (1.0 - k) * p_pred
-        return self.x, residual
-        self.q = max(float(q), 1e-6)
-        self.r = max(float(r), 1e-4)
-        self.x = None
-        self.p = 1.0
-
-    def step(self, z: float) -> tuple[float, float]:
-        z_val = float(z)
-        if self.x is None:
-            self.x = z_val
-            self.p = 1.0
-            return self.x, 0.0
-
-        x_pred = self.x
-        p_pred = self.p + self.q
-        residual = abs(z_val - x_pred)
-
-        k = p_pred / (p_pred + self.r)
-        self.x = x_pred + k * (z_val - x_pred)
-        self.p = (1.0 - k) * p_pred
-        return self.x, residual
-
+        return self.x, residual    def build_charts(
 
 def run_adaptive_pid_and_fdi(
     signal: np.ndarray,
@@ -305,7 +284,6 @@ def run_adaptive_pid_and_fdi(
         kp_adaptive[i] = k_p_curr
         control_u[i] = k_p_curr * err + float(ki) * integral + float(kd) * deriv
 
-    # Guarantee anomalies stay <= 50% of samples on normal signals
     effective_threshold = float(base_threshold)
     anomalies = residuals > effective_threshold
     max_allowed = max(1, n // 2)
@@ -376,7 +354,9 @@ def load_csv_data(
 
     time_options = [auto_label] + [str(c) for c in df.columns]
     return df, numeric_cols, time_options
-    def build_charts(
+
+
+def build_charts(
     t: np.ndarray,
     raw_sig: np.ndarray,
     filt_sig: np.ndarray,
