@@ -242,6 +242,26 @@ def inject_dark_theme(lang: str) -> None:
         self.x = x_pred + k * (z_val - x_pred)
         self.p = (1.0 - k) * p_pred
         return self.x, residual
+        self.q = max(float(q), 1e-6)
+        self.r = max(float(r), 1e-4)
+        self.x = None
+        self.p = 1.0
+
+    def step(self, z: float) -> tuple[float, float]:
+        z_val = float(z)
+        if self.x is None:
+            self.x = z_val
+            self.p = 1.0
+            return self.x, 0.0
+
+        x_pred = self.x
+        p_pred = self.p + self.q
+        residual = abs(z_val - x_pred)
+
+        k = p_pred / (p_pred + self.r)
+        self.x = x_pred + k * (z_val - x_pred)
+        self.p = (1.0 - k) * p_pred
+        return self.x, residual
 
 
 def run_adaptive_pid_and_fdi(
