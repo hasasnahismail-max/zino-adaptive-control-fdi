@@ -220,7 +220,9 @@ def inject_dark_theme(lang: str) -> None:
         """,
         unsafe_allow_html=True,
     )
-    class KF1D:
+
+
+class KF1D:
     def __init__(self, q: float = 0.02, r: float = 0.60):
         self.q = max(float(q), 1e-6)
         self.r = max(float(r), 1e-4)
@@ -355,7 +357,9 @@ def load_csv_data(
 
     time_options = [auto_label] + [str(c) for c in df.columns]
     return df, numeric_cols, time_options
-    def build_charts(
+
+
+def build_charts(
     t: np.ndarray,
     raw_sig: np.ndarray,
     filt_sig: np.ndarray,
@@ -585,72 +589,4 @@ def main() -> None:
                         tr["meas_col"], options=numeric_cols, index=default_idx
                     )
                     selected_time_col = st.selectbox(
-                        tr["time_col"], options=time_options, index=0
-                    )
-
-    if mode == "csv":
-        st.markdown(f'<div class="zino-banner">{tr["csv_banner"]}</div>', unsafe_allow_html=True)
-        if uploaded_file is not None and df_csv is not None:
-            if not numeric_cols or not selected_meas_col:
-                st.error(tr["no_numeric"])
-                return
-            raw_sig = df_csv[selected_meas_col].astype(float).to_numpy()
-            valid_mask = np.isfinite(raw_sig)
-            raw_sig = raw_sig[valid_mask]
-
-            if selected_time_col != tr["auto_dt"] and selected_time_col in df_csv.columns:
-                t_raw = pd.to_numeric(df_csv[selected_time_col], errors="coerce").to_numpy()[valid_mask]
-                if np.all(np.isfinite(t_raw)) and len(t_raw) == len(raw_sig):
-                    t_vec = t_raw - t_raw[0]
-                else:
-                    t_vec = np.arange(len(raw_sig), dtype=float) * float(fallback_dt)
-            else:
-                t_vec = np.arange(len(raw_sig), dtype=float) * float(fallback_dt)
-        else:
-            raw_sig, t_vec = make_synthetic_signal(n=317, dt=float(fallback_dt))
-    else:
-        raw_sig, t_vec = make_synthetic_signal(n=320, dt=float(fallback_dt))
-
-    if len(raw_sig) == 0:
-        st.warning(tr["no_numeric"])
-        return
-
-    res = run_adaptive_pid_and_fdi(
-        signal=raw_sig,
-        time_vec=t_vec,
-        setpoint=float(setpoint),
-        base_threshold=float(base_threshold),
-        kp=float(kp),
-        ki=float(ki),
-        kd=float(kd),
-        q_noise=float(q_noise),
-        r_noise=float(r_noise),
-    )
-
-    anomaly_count = int(np.sum(res["anomalies"]))
-
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric(tr["samples"], f"{len(raw_sig)}")
-    m2.metric(tr["raw_rmse"], f"{res['raw_rmse']:.2f}")
-    m3.metric(tr["kalman_rmse"], f"{res['kalman_rmse']:.2f}")
-    m4.metric(tr["anomalies"], f"{anomaly_count}")
-
-    st.caption(f"{tr['anomaly_cap_note']} ({tr['thresh_line']}: {res['effective_threshold']:.2f})")
-
-    fig_sig, fig_res = build_charts(
-        t=t_vec,
-        raw_sig=raw_sig,
-        filt_sig=res["filtered"],
-        setpoint=float(setpoint),
-        residuals=res["residuals"],
-        threshold=res["effective_threshold"],
-        kp_adapt=res["kp_adaptive"],
-        tr=tr,
-    )
-
-    st.plotly_chart(fig_sig, use_container_width=True)
-    st.plotly_chart(fig_res, use_container_width=True)
-
-
-if __name__ == "__main__":
-    main()
+                        tr["time_col"], options=time_options
