@@ -473,12 +473,10 @@ def build_charts(
         margin=dict(l=55, r=55, t=55, b=50),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="left",
-            x=0,
             bgcolor="rgba(19, 27, 46, 0.85)",
-        ),
+selected_time_col = st.selectbox(
+    tr["time_col"], options=time_options, index=0
+)
     )
     fig_res.update_xaxes(title_text=tr["time_axis"], gridcolor="#1e293b", zerolinecolor="#334155")
     fig_res.update_yaxes(
