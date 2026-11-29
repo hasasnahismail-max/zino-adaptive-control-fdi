@@ -219,9 +219,9 @@ def inject_dark_theme(lang: str) -> None:
         </style>
         """,
         unsafe_allow_html=True,
-)
+    )
     class KF1D:
-def __init__(self, q: float = 0.02, r: float = 0.60):
+    def __init__(self, q: float = 0.02, r: float = 0.60):
         self.q = max(float(q), 1e-6)
         self.r = max(float(r), 1e-4)
         self.x = None
@@ -241,7 +241,8 @@ def __init__(self, q: float = 0.02, r: float = 0.60):
         k = p_pred / (p_pred + self.r)
         self.x = x_pred + k * (z_val - x_pred)
         self.p = (1.0 - k) * p_pred
-        return self.x, residual    def build_charts(
+        return self.x, residual
+
 
 def run_adaptive_pid_and_fdi(
     signal: np.ndarray,
@@ -354,9 +355,7 @@ def load_csv_data(
 
     time_options = [auto_label] + [str(c) for c in df.columns]
     return df, numeric_cols, time_options
-
-
-def build_charts(
+    def build_charts(
     t: np.ndarray,
     raw_sig: np.ndarray,
     filt_sig: np.ndarray,
